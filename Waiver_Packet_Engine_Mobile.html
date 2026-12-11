@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <title>USMC MEPS Pre-Flight &amp; Waiver Packet Engine</title>
+  <style>
+:root {
+  --bg-page: #F5F7FA;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F1F5F9;
+  --bg-accent-soft: #EFF6FF;
+  --border-light: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --brand-navy: #1E3A8A;
+  --brand-navy-hover: #172554;
+  --brand-scarlet: #991B1B;
+  --status-pass-bg: #ECFDF5;
+  --status-pass-text: #065F46;
+  --status-pass-border: #A7F3D0;
+  --status-wait-bg: #FFFBEB;
+  --status-wait-text: #92400E;
+  --status-wait-border: #FDE68A;
+  --status-waiver-bg: #FEF2F2;
+  --status-waiver-text: #991B1B;
+  --status-waiver-border: #FECACA;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 20px 40px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(15, 23, 42, 0.06);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: 84px;
+}
+
+/* Top Header */
+.topbar {
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-light);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  box-shadow: var(--shadow-sm);
+}
+.topbar-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand-mark {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.5px;
+  box-shadow: 0 2px 6px rgba(30, 58, 138, 0.25);
+}
+.brand-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+.brand-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.zero-pii-pill {
+  background: var(--status-pass-bg);
+  color: var(--status-pass-text);
+  border: 1px solid var(--status-pass-border);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Buttons */
+.btn {
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.btn:hover { background: var(--bg-subtle); border-color: #94A3B8; }
+.btn-primary {
+  background: var(--brand-navy);
+  color: #FFFFFF;
+  border-color: var(--brand-navy);
+}
+.btn-primary:hover { background: var(--brand-navy-hover); border-color: var(--brand-navy-hover); }
+.btn-scarlet {
+  background: var(--brand-scarlet);
+  color: #FFFFFF;
+  border-color: var(--brand-scarlet);
+}
+.btn-scarlet:hover { background: #7F1D1D; }
+.btn-sm { padding: 6px 11px; font-size: 12.5px; }
+
+/* Main Container & Grid */
+.container {
+  max-width: 1240px;
+  margin: 22px auto;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .container { grid-template-columns: 1fr; }
+}
+
+/* Search & Filter Card */
+.panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: 20px;
+}
+.search-wrap {
+  position: relative;
+  margin-bottom: 14px;
+}
+.search-input {
+  width: 100%;
+  padding: 12px 16px;
+  font-size: 15px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: #FFFFFF;
+  color: var(--text-primary);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.search-input:focus {
+  outline: none;
+  border-color: var(--brand-navy);
+  box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.12);
+}
+.pii-alert {
+  display: none;
+  margin-top: 8px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--status-waiver-bg);
+  border: 1px solid var(--status-waiver-border);
+  color: var(--status-waiver-text);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.cat-strip {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scrollbar-width: thin;
+}
+.cat-chip {
+  border: 1px solid var(--border-light);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.cat-chip.active {
+  background: var(--brand-navy);
+  color: #FFFFFF;
+  border-color: var(--brand-navy);
+}
+
+/* Condition List */
+.condition-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.cond-card {
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  background: #FFFFFF;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cond-card:hover {
+  border-color: #93C5FD;
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+.cond-card.selected {
+  border: 2px solid var(--brand-navy);
+  background: var(--bg-accent-soft);
+}
+.cond-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.cond-name {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.cond-cite {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--brand-navy);
+  background: #DBEAFE;
+  padding: 2px 7px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.cond-summary {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+.smpg-tag {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #92400E;
+  background: #FEF3C7;
+  border: 1px solid #FDE68A;
+  padding: 1px 6px;
+  border-radius: 4px;
+  margin-top: 4px;
+}
+
+/* Active Triage & Packet Workspace */
+.triage-box {
+  margin-top: 20px;
+  border-top: 1px solid var(--border-light);
+  padding-top: 18px;
+}
+.q-row {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+.q-label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+  display: block;
+}
+.q-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.opt-btn {
+  padding: 6px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: #FFFFFF;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.opt-btn.active {
+  background: var(--brand-navy);
+  color: #FFFFFF;
+  border-color: var(--brand-navy);
+}
+
+/* Verdict Card */
+.verdict-banner {
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin: 14px 0;
+  border: 1px solid;
+}
+.verdict-pass { background: var(--status-pass-bg); border-color: var(--status-pass-border); color: var(--status-pass-text); }
+.verdict-wait { background: var(--status-wait-bg); border-color: var(--status-wait-border); color: var(--status-wait-text); }
+.verdict-waiver { background: var(--status-waiver-bg); border-color: var(--status-waiver-border); color: var(--status-waiver-text); }
+.verdict-title { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
+.verdict-detail { font-size: 13px; line-height: 1.45; }
+
+.doc-list {
+  list-style: none;
+  margin: 10px 0;
+}
+.doc-list li {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-light);
+  font-size: 13px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.doc-list li:last-child { border-bottom: none; }
+
+/* Modal Overlay (Welcome "What This Is" Banner) */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+.modal-backdrop.hidden { display: none; }
+.modal-card {
+  background: #FFFFFF;
+  max-width: 600px;
+  width: 100%;
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border-light);
+  overflow: hidden;
+}
+.modal-header {
+  background: linear-gradient(135deg, #F8FAFC 0%, #EFF6FF 100%);
+  padding: 22px 26px 18px;
+  border-bottom: 1px solid var(--border-light);
+}
+.modal-eyebrow {
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--brand-navy);
+  margin-bottom: 6px;
+}
+.modal-title {
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+.modal-body {
+  padding: 20px 26px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+.modal-feature-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 14px 0;
+}
+@media (max-width: 560px) {
+  .modal-feature-grid { grid-template-columns: 1fr; }
+}
+.modal-feat {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.modal-feat strong { display: block; color: var(--text-primary); font-size: 13px; margin-bottom: 2px; }
+.modal-feat span { font-size: 12px; color: var(--text-secondary); }
+.modal-footer {
+  padding: 14px 26px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: #FFFFFF;
+}
+
+/* Packet Item Cards */
+.packet-item {
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  background: #FAFAF9;
+}
+.packet-empty {
+  text-align: center;
+  padding: 28px 16px;
+  color: var(--text-muted);
+  font-size: 13.5px;
+  background: var(--bg-subtle);
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border-strong);
+}
+
+.toast {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  background: #0F172A;
+  color: #FFFFFF;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: var(--shadow-lg);
+  z-index: 120;
+  display: none;
+}
+
+@media print {
+  .topbar-actions, .left-col, .no-print, .modal-backdrop { display: none !important; }
+  body { background: #FFFFFF; padding: 0; }
+  .container { display: block; max-width: 100%; margin: 0; padding: 0; }
+  .panel { box-shadow: none; border: none; padding: 0; }
+}
+
+</style>
+</head>
+<body>
+
+  <!-- Startup "What This Is" Banner Modal (Opens on Launch, Dismisses on OK) -->
+  <div id="welcomeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-eyebrow">1MCD Street-Recruiter Field Tool &bull; Offline-Ready</div>
+        <h2 id="welcomeTitle" class="modal-title">MEPS Pre-Flight &amp; Waiver Packet Engine</h2>
+      </div>
+      <div class="modal-body">
+        <p>
+          <strong>What this is:</strong> A 60-second, Day-1 medical pre-screen and document checklist builder grounded in
+          <strong>DoWI 6130.03, Volume 1 (Change 7, Eff. 19 Oct 2026)</strong> and
+          <strong>USMEPCOM OPS MSG Update 4 (Oct 2026 SMPG)</strong>. Use it at the kitchen table or in the RSS before submitting a prescreen so MHS GENESIS pharmacy/EHR hits never blindside your applicant.
+        </p>
+        <div class="modal-feature-grid">
+          <div class="modal-feat">
+            <strong>1. Triage in Seconds</strong>
+            <span>Search by medication, surgery, or diagnosis to see exact disqualifying lookback windows (24/36/60 mos).</span>
+          </div>
+          <div class="modal-feat">
+            <strong>2. Day-1 Record Checklist</strong>
+            <span>Builds a deduplicated list of clinical, pharmacy, and school records BUMED/MEPS actually requires.</span>
+          </div>
+          <div class="modal-feat">
+            <strong>3. 100% Zero-PII / Offline</strong>
+            <span>Runs locally in the browser with zero servers, zero logins, and automatic SSN/EDIPI blocking (UMR 25-53 safe).</span>
+          </div>
+          <div class="modal-feat">
+            <strong>4. Gov or Personal Phone</strong>
+            <span>Because it stores zero PII/PHI and cites public DoW standards, it works safely on MCEN, Gov iPhone, or personal mobile.</span>
+          </div>
+        </div>
+        <p style="font-size:12px;color:#64748B;margin-top:6px;">
+          <em>Planning aid only: MEPS Chief Medical Officers and BUMED hold sole medical qualification and waiver authority. Never enter applicant names, SSNs, or DOBs.</em>
+        </p>
+      </div>
+      <div class="modal-footer">
+        <span style="font-size:12px;font-weight:600;color:#1E3A8A;">Authority: DoWI 6130.03-V1 Chg 7 &amp; Oct 2026 SMPG</span>
+        <button id="btnDismissModal" type="button" class="btn btn-primary" style="min-width:110px;font-size:14px;padding:9px 22px;">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">1MCD</div>
+        <div>
+          <div class="brand-title">Waiver Packet Engine</div>
+          <div class="brand-sub">DoWI 6130.03-V1 (Chg 7, Oct 2026) &bull; USMEPCOM Oct 2026 SMPG Update 4</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="zero-pii-pill" title="100% Client-Side, Zero PII/PHI Stored">&#9679; Zero-PII Offline Mode</span>
+        <button id="btnOpenAbout" type="button" class="btn btn-sm">What This Is</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Two-Column Responsive Workspace -->
+  <main class="container">
+    <!-- Left Column: Condition Search, Category Filter & Active Triage -->
+    <section class="panel left-col">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+        <h2 style="font-size:16.5px;font-weight:800;color:#0F172A;">1. Lookup Medical History / Medication</h2>
+        <span id="condCount" style="font-size:12px;font-weight:600;color:#64748B;">Loading standards...</span>
+      </div>
+
+      <div class="search-wrap">
+        <input
+          id="searchInput"
+          type="search"
+          class="search-input"
+          placeholder="Search Rx or condition (e.g., Adderall, inhaler, ACL, IEP, concussion, eczema, astigmatism)..."
+          autocomplete="off"
+        />
+        <div id="piiAlert" class="pii-alert">
+          Zero-PII Protection Active: SSN / EDIPI numeric strings were stripped automatically. Enter medical conditions or medications only.
+        </div>
+      </div>
+
+      <div id="catStrip" class="cat-strip" aria-label="Condition Categories"></div>
+
+      <div id="condGrid" class="condition-grid"></div>
+
+      <!-- Dynamic Triage Decision Card -->
+      <div id="triageBox" class="triage-box"></div>
+    </section>
+
+    <!-- Right Column: Assembled Applicant Waiver & Pre-Flight Packet -->
+    <aside class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+        <div>
+          <h2 style="font-size:16.5px;font-weight:800;color:#0F172A;">
+            2. Day-1 Applicant Record Packet
+            <span id="packetCountBadge" style="background:#EFF6FF;color:#1E3A8A;border:1px solid #BFDBFE;font-size:12px;padding:2px 8px;border-radius:999px;margin-left:6px;">0</span>
+          </h2>
+          <p style="font-size:12px;color:#64748B;">Deduplicated MedRead / BUMED document checklist to hand or text the applicant.</p>
+        </div>
+      </div>
+
+      <div class="no-print" style="margin-bottom:14px;">
+        <label for="refTagInput" style="display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:4px;">
+          Optional Anonymous Station Tag (No Names or SSNs)
+        </label>
+        <input
+          id="refTagInput"
+          type="text"
+          maxlength="24"
+          placeholder="e.g., RSS-CONCORD-04"
+          style="width:100%;padding:8px 12px;border:1px solid #CBD5E1;border-radius:8px;font-size:13px;"
+        />
+      </div>
+
+      <div id="packetList"></div>
+
+      <div id="masterDocsWrap" style="display:none;margin-top:16px;padding-top:14px;border-top:1px solid #E2E8F0;">
+        <h3 style="font-size:13.5px;font-weight:800;color:#0F172A;text-transform:uppercase;letter-spacing:0.04em;">
+          Master Document Checklist (Hand to Applicant / Parent)
+        </h3>
+        <ul id="masterDocList" class="doc-list"></ul>
+      </div>
+
+      <div class="no-print" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;">
+        <button id="btnCopyChecklist" type="button" class="btn btn-primary" style="flex:1;">Copy Text / SMS Checklist</button>
+        <button id="btnPrintPacket" type="button" class="btn" style="flex:1;">Print / Save PDF</button>
+        <button id="btnResetPacket" type="button" class="btn btn-sm" style="color:#991B1B;border-color:#FECACA;">Clear</button>
+      </div>
+
+      <div style="margin-top:18px;padding:12px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;font-size:11.5px;color:#475569;">
+        <strong>Sources Grounded:</strong> DoWI 6130.03-V1 (Chg 7, 19 Oct 2026); USMEPCOM OPS MSG Update 4 — Oct 2026 SMPG (<code>USMEPCOM-261013-FRM6</code>); UMR 40-1 &amp; UMR 25-53.
+      </div>
+    </aside>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+// Authoritative Accession Medical Standards Dataset
+// Primary Source: DoWI 6130.03, Volume 1, Change 7 (Effective October 19, 2026)
+// USMEPCOM Portal Source: OPS MSG (M) Update 4 - Supplemental Medical Policy Guidance (Oct 2026, ID# USMEPCOM-261013-FRM6) & UMR 40-1 / UMR 25-53
+
+window.WAIVER_META = {
+  primaryAuthority: "DoWI 6130.03, Vol. 1 (Change 7, Eff. 19 Oct 2026)",
+  mepcomGuidance: "USMEPCOM OPS MSG Update 4 — Oct 2026 SMPG (USMEPCOM-261013-FRM6)",
+  privacyRule: "UMR 25-53 Zero-PII / Zero-PHI Architecture (100% Client-Side)"
+};
+
+window.WAIVER_CATEGORIES = [
+  "All",
+  "Psych / ADHD",
+  "Lungs / Airway",
+  "Ortho / Spine",
+  "Eyes / ENT",
+  "Skin / Allergy",
+  "Cardio / GI / Endo"
+];
+
+window.WAIVER_CONDITIONS = [
+  {
+    id: "adhd",
+    name: "ADHD & Academic Accommodations (IEP / 504)",
+    category: "Psych / ADHD",
+    citation: "6.28.a",
+    smpgFlag: false,
+    keywords: ["adderall", "vyvanse", "ritalin", "concerta", "stimulant", "iep", "504", "attention", "focus"],
+    summary: "Disqualifying if prescribed medication within 24 months, IEP/504 after 14th birthday, comorbid mental disorder, or adverse academic/work performance.",
+    questions: [
+      { id: "meds24", label: "Any ADHD medication prescribed or dispensed in the last 24 months?", opts: ["No (>24 mos or never)", "Yes (within 24 mos)"] },
+      { id: "iep14", label: "Any IEP, 504 Plan, or work accommodations after the 14th birthday?", opts: ["No", "Yes"] },
+      { id: "comorbid", label: "Any comorbid mental disorder or documented adverse academic/work performance?", opts: ["No", "Yes"] }
+    ],
+    evaluate: function (a) {
+      if (a.meds24 === 1) {
+        return {
+          status: "waiver",
+          headline: "Disqualifying (6.28.a.(3)) — Stimulant / Rx Within 24 Months",
+          guidance: "MHS GENESIS pharmacy history will flag fills/prescriptions inside 24 months. Requires BUMED medical waiver consideration; strongest approvals typically show >=12-24 months off medication with stable grades/employment."
+        };
+      }
+      if (a.iep14 === 1 || a.comorbid === 1) {
+        return {
+          status: "waiver",
+          headline: "Disqualifying (6.28.a.(1)/(2)/(4)) — MedRead + Waiver Packet Needed",
+          guidance: "Even with >24 months off medication, an IEP/504 after age 14 or comorbid/adverse history triggers MEPS disqualification under 6.28.a and requires full academic/clinical packet submission."
+        };
+      }
+      return {
+        status: "pass",
+        headline: "Meets DoWI 6130.03 Standard (6.28.a) — Pre-Stage Proof for MedRead",
+        guidance: "No Rx within 24 months, no IEP/504 after 14th birthday, and no adverse academic/work performance meets the accession standard. Submit pharmacy profile + transcripts up front so MEPS clears on 1st pass."
+      };
+    },
+    docs: [
+      "3-to-5 year complete pharmacy dispensing profile (all chains used) showing last fill date",
+      "Official high school / college transcripts showing cumulative GPA and graduation progression",
+      "Complete IEP / 504 Plan closeout or school registrar letter confirming whether accommodations existed after age 14",
+      "Treating provider clinical notes documenting formal discontinuation of ADHD medication (not self-stopped)",
+      "Applicant statement + employer/coach/teacher performance letter if waiver required"
+    ]
+  },
+  {
+    id: "asthma",
+    name: "Asthma, Inhaler Use & Reactive Airway",
+    category: "Lungs / Airway",
+    citation: "6.10.e",
+    smpgFlag: false,
+    keywords: ["albuterol", "inhaler", "wheeze", "bronchospasm", "exercise", "breathing", "pulmonary", "pft"],
+    summary: "Disqualifying if any history of asthma, reactive airway disease, exercise-induced bronchospasm, symptoms, or inhaler/steroid Rx after the 13th birthday.",
+    questions: [
+      { id: "after13", label: "Any symptoms (wheeze, dyspnea, exercise limitation) OR inhaler/beta-agonist/steroid prescription after the 13th birthday?", opts: ["No ( strictly before age 13 )", "Yes (after 13th birthday)"] },
+      { id: "active", label: "Any rescue/controller inhaler use, urgent care visit, or symptoms within the past 36 months?", opts: ["No", "Yes"] }
+    ],
+    evaluate: function (a) {
+      if (a.after13 === 0 && a.active === 0) {
+        return {
+          status: "pass",
+          headline: "Meets Standard (6.10.e) — Childhood History Prior to 13th Birthday",
+          guidance: "Childhood airway history strictly prior to the 13th birthday with zero prescriptions or symptoms after age 13 meets standard. Provide pharmacy log confirming zero post-13 inhaler Rx."
+        };
+      }
+      return {
+        status: "waiver",
+        headline: "Disqualifying (6.10.e.(1)-(2)) — Post-Age-13 Airway / Rx History",
+        guidance: "Any prescription (even a precautionary albuterol inhaler for bronchitis) or symptom after the 13th birthday is disqualifying at MEPS. Pre-order full Pre/Post-Bronchodilator Pulmonary Function Testing (PFT) now to avoid a 45-day BUMED hold."
+      };
+    },
+    docs: [
+      "Full Pulmonary Function Test (PFT / Spirometry) with Pre- and Post-Bronchodilator flow-volume loops + interpretation",
+      "5-year pharmacy dispensing record showing all albuterol, corticosteroid, or Singulair/montelukast fills",
+      "All primary care / pulmonology / urgent care notes referencing asthma or bronchitis since age 13",
+      "Applicant athletic/physical activity statement detailing current running/PT tolerance without inhaler"
+    ]
+  },
+  {
+    id: "anxiety_depression",
+    name: "Anxiety or Depressive Disorder",
+    category: "Psych / ADHD",
+    citation: "6.28.f / 6.28.q",
+    smpgFlag: false,
+    keywords: ["ssri", "zoloft", "lexapro", "prozac", "counseling", "therapy", "depression", "panic", "anxiety"],
+    summary: "Disqualifying if outpatient care >12 cumulative months, symptoms/treatment within 36 months, recurrence, inpatient stay, or any suicidality.",
+    questions: [
+      { id: "tx36", label: "Any symptoms, counseling, or psychotropic Rx within the previous 36 months?", opts: ["No (>36 mos ago)", "Yes (within 36 mos)"] },
+      { id: "cum12", label: "Did outpatient care/counseling exceed 12 cumulative months, recur, or involve inpatient/suicidality?", opts: ["No", "Yes"] }
+    ],
+    evaluate: function (a) {
+      if (a.tx36 === 0 && a.cum12 === 0) {
+        return {
+          status: "pass",
+          headline: "Meets Standard (6.28.f / 6.28.q / 6.28.w) — Verify >36-Month Clean Window",
+          guidance: "Single resolved episode >36 months ago with <=12 cumulative months outpatient care, zero inpatient/suicidality, and >36 months off psychotropic Rx (6.28.w) meets standard with complete clinical/Rx proof."
+        };
+      }
+      return {
+        status: "waiver",
+          headline: "Disqualifying (6.28.f / 6.28.q) — BUMED Behavioral Health Waiver Required",
+          guidance: "Treatment/symptoms inside 36 months, >12 months cumulative care, recurrence, or hospitalization requires BUMED waiver review and likely a MEPS psychiatric consult."
+      };
+    },
+    docs: [
+      "Complete behavioral health / counseling intake, progress, and formal discharge notes",
+      "5-year pharmacy dispensing history confirming exact last fill date of any SSRI/SNRI/psychotropic medication (6.28.w)",
+      "Hospital / ED discharge summaries if any crisis evaluation ever occurred",
+      "Current school/employer stability references and personal resilience statement"
+    ]
+  },
+  {
+    id: "adjustment",
+    name: "Single Adjustment Disorder / Grief Counseling",
+    category: "Psych / ADHD",
+    citation: "6.28.g",
+    smpgFlag: false,
+    keywords: ["grief", "divorce", "counseling", "therapist", "adjustment", "situational"],
+    summary: "Single adjustment disorder is disqualifying only if treated/symptomatic within previous 6 months, or if chronic (>6 mos duration) or recurrent.",
+    questions: [
+      { id: "recent6", label: "Any treatment or symptoms within the past 6 months?", opts: ["No (>6 mos resolved)", "Yes (within 6 mos)"] },
+      { id: "chronic", label: "Did the episode last >6 months, recur, or include psychotropic Rx within 36 months (6.28.w)?", opts: ["No (brief, single, no Rx)", "Yes"] }
+    ],
+    evaluate: function (a) {
+      if (a.recent6 === 1 && a.chronic === 0) {
+        return {
+          status: "wait",
+          headline: "Temporary Wait Window (6.28.g) — Must Clear 6 Months Post-Treatment",
+          guidance: "Single brief adjustment disorder without medication clears once 6 full months have elapsed since last symptom/session. Hold MEPS submission until the 6-month mark passes."
+        };
+      }
+      if (a.chronic === 1) {
+        return {
+          status: "waiver",
+          headline: "Disqualifying (6.28.g / 6.28.w) — Chronic, Recurrent, or Medicated",
+          guidance: "Episodes lasting >6 months, multiple episodes, or psychotropic Rx within 36 months require full MedRead clinical records and BUMED waiver review."
+        };
+      }
+      return {
+        status: "pass",
+        headline: "Meets Standard (6.28.g) — Resolved Single Situational Episode",
+        guidance: "Single brief (<6 mo) situational/bereavement counseling resolved >6 months ago without medication meets DoWI 6130.03."
+      };
+    },
+    docs: [
+      "All counseling/therapist session notes clearly stating diagnosis (Adjustment Disorder), trigger, start date, and final session date",
+      "3-year pharmacy record verifying no psychotropic prescriptions were dispensed"
+    ]
+  }
+];
+
+</script>
+  <script>
+// Extended Authoritative Modules — Appends to window.WAIVER_CONDITIONS
+// Grounded in DoWI 6130.03, Vol. 1 (Change 7, Eff. 19 Oct 2026) & USMEPCOM Oct 2026 SMPG (Update 4)
+
+(function () {
+  const extra = [
+    {
+      id: "selfharm_suicide",
+      name: "Self-Harm Scarring or Past Suicidal Ideation",
+      category: "Psych / ADHD",
+      citation: "6.28.m / 6.28.n",
+      smpgFlag: false,
+      keywords: ["scar", "cutting", "scratch", "ideation", "attempt", "self-harm", "6.28.n"],
+      summary: "Disqualifying if any self-harm is endorsed, documented, or clinically suspected by scarring (6.28.n), any attempt/plan ever, or ideation within 12 months (6.28.m).",
+      questions: [
+        { id: "attempt", label: "Any suicide attempt, gesture, plan (ever), or ideation in the past 12 months?", opts: ["No", "Yes"] },
+        { id: "scars", label: "Any history of self-harm or linear/clustered scars that could raise clinical suspicion on physical exam?", opts: ["No", "Yes"] }
+      ],
+      evaluate: function (a) {
+        if (a.attempt === 1 || a.scars === 1) {
+          return {
+            status: "waiver",
+            headline: "Disqualifying (6.28.m / 6.28.n) — Mandatory BUMED Waiver & Psych Eval",
+            guidance: "Undisclosed scars caught on the MEPS physical floor cause immediate floor disqualifications. Disclose up front, photograph/document maturity of scars, and prepare full behavioral health packet + MEPS psych consult."
+          };
+        }
+        return {
+          status: "pass",
+          headline: "No 6.28.m / 6.28.n Trigger Identified",
+          guidance: "Verify accidental/surgical scars have matching medical records if they resemble linear marks."
+        };
+      },
+      docs: [
+        "All historical counseling, hospital, or pediatrician records addressing the event or absence of treatment",
+        "5-year pharmacy dispensing record verifying absence of psychotropic medications",
+        "Signed applicant statement detailing exact age, context, coping maturity, and zero recurrence",
+        "Clear clinical photo / provider skin exam note if scar was accidental (e.g., cat scratch, shop injury)"
+      ]
+    },
+    {
+      id: "shoulder",
+      name: "Shoulder Dislocation, Subluxation or Labrum Repair",
+      category: "Ortho / Spine",
+      citation: "6.19.b",
+      smpgFlag: false,
+      keywords: ["shoulder", "dislocation", "subluxation", "labrum", "bankart", "slap", "instability"],
+      summary: "Any history of shoulder dislocation, subluxation, or instability (surgical or non-surgical) is disqualifying under 6.19.b.",
+      questions: [
+        { id: "hx", label: "Any history of shoulder dislocation, subluxation, or labral instability?", opts: ["No", "Yes"] },
+        { id: "recent", label: "Was surgery or the unstable episode within the last 6-12 months, or is range-of-motion limited?", opts: ["No (>12 mos, full ROM/pull-ups)", "Yes (<12 mos or residual symptoms)"] }
+      ],
+      evaluate: function (a) {
+        if (a.hx === 0) {
+          return { status: "pass", headline: "Meets Standard — No Instability History", guidance: "Minor resolved muscle strains with full painless ROM do not trigger 6.19.b." };
+        }
+        if (a.recent === 1) {
+          return {
+            status: "wait",
+            headline: "Disqualifying (6.19.b) — Recovery Incomplete for Waiver Submission",
+            guidance: "Shoulder instability is disqualifying; BUMED waiver approval typically requires >=6-12 months post-op/event, formal PT discharge, and full strength (pull-ups/push-ups)."
+          };
+        }
+        return {
+          status: "waiver",
+          headline: "Disqualifying (6.19.b) — Strong BUMED Waiver Candidate With Operative/PT Proof",
+          guidance: "Any shoulder dislocation/instability triggers 6.19.b at MEPS even after surgery, but >12 months asymptomatic with full ROM and IST/PFT capability is routinely considered for BUMED waiver."
+        };
+      },
+      docs: [
+        "Operative report (if surgically repaired) and diagnostic MRI / X-ray radiology reports",
+        "Orthopedic surgeon final clearance note documenting full, symmetric, pain-free ROM and stability tests",
+        "Physical therapy discharge summary",
+        "Current IST/PFT pull-up / push-up capability statement"
+      ]
+    },
+    {
+      id: "knee_acl",
+      name: "ACL / PCL Reconstruction or Meniscus Surgery",
+      category: "Ortho / Spine",
+      citation: "6.18.d",
+      smpgFlag: false,
+      keywords: ["acl", "pcl", "meniscus", "knee", "arthroscopy", "ligament"],
+      summary: "Disqualifying if un-repaired ACL tear, ACL reconstruction within 12 months, meniscus repair within 6 months, or partial meniscectomy within 3 months.",
+      questions: [
+        { id: "type", label: "Select knee ligament / meniscus status:", opts: ["ACL recon >12 mos ago (or meniscus >6 mos), asymptomatic", "Surgery inside wait window (ACL <12m, Meniscus repair <6m, Meniscectomy <3m)", "Unrepaired ACL tear or current instability/locking"] }
+      ],
+      evaluate: function (a) {
+        if (a.type === 1) {
+          return {
+            status: "wait",
+            headline: "Temporary Post-Op Wait Window (6.18.d)",
+            guidance: "Wait until exact post-op threshold passes (12 mos ACL, 6 mos meniscal repair, 3 mos partial meniscectomy) before submitting MedRead."
+          };
+        }
+        if (a.type === 2) {
+          return {
+            status: "waiver",
+            headline: "Disqualifying (6.18.d) — Unrepaired Tear or Symptomatic Knee",
+            guidance: "Unrepaired ACL or active instability requires orthopedic evaluation and BUMED waiver review."
+          };
+        }
+        return {
+          status: "pass",
+          headline: "Meets Timeframe (6.18.d) — Submit Operative & Clearance Packet",
+          guidance: "Post-op window satisfied with full return to running/pivoting. Pre-stage the operative report and final ortho release for MedRead."
+        };
+      },
+      docs: [
+        "Complete surgical operative report (exact procedure date and graft/meniscus details)",
+        "Post-op orthopedic follow-up note showing negative Lachman/McMurray, full ROM, and full-duty release",
+        "Physical therapy discharge notes"
+      ]
+    },
+    {
+      id: "hardware_fx",
+      name: "Fractures & Retained Orthopedic Hardware",
+      category: "Ortho / Spine",
+      citation: "6.19.e / 6.16.f.(3)",
+      smpgFlag: false,
+      keywords: ["plate", "screw", "pin", "rod", "fracture", "broken", " collarbone", "clavicle", "ankle", "wrist"],
+      summary: "Asymptomatic retained hardware is permitted (6.19.e); disqualifying if non-union, symptomatic/rubbing under gear, or vertebral fracture within 12 months / >25% height loss.",
+      questions: [
+        { id: "symp", label: "Is fracture fully healed on X-ray with zero pain under pack/boots, and >12 mos if spinal?", opts: ["Yes — fully healed, asymptomatic", "No — pain with gear, non-union, or recent spinal fx (<12 mos)"] }
+      ],
+      evaluate: function (a) {
+        if (a.symp === 1) {
+          return {
+            status: "waiver",
+            headline: "Disqualifying (6.19.e / 6.16.f) — Symptomatic Hardware or Unhealed Fracture",
+            guidance: "Hardware palpable/painful under rucksack or boots, incomplete union, or recent spinal fracture triggers disqualification."
+          };
+        }
+        return {
+          status: "pass",
+          headline: "Meets Standard (6.19.e) — Asymptomatic Retained Hardware Allowed",
+          guidance: "Retained plates/screws/pins are NOT disqualifying when fracture is completely united, ROM is normal, and hardware causes zero pain. Bring final X-ray + operative note to MedRead."
+        };
+      },
+      docs: [
+        "Surgical operative report (if ORIF hardware was placed)",
+        "Final healing X-ray radiology report explicitly stating 'complete bony union / healed fracture'",
+        "Orthopedic release to unrestricted physical activity"
+      ]
+    },
+    {
+      id: "spine_scoliosis",
+      name: "Back Pain, Herniated Disc or Scoliosis",
+      category: "Ortho / Spine",
+      citation: "6.16.b / 6.16.c.(4)",
+      smpgFlag: false,
+      keywords: ["back", "spine", "scoliosis", "cobb", "disc", "sciatica", "chiropractor"],
+      summary: "Disqualifying if Cobb angle >30 deg (lumbar/thoracic), kyphosis >50 deg, or back pain requiring >6 weeks treatment or limiting activity within 24 months.",
+      questions: [
+        { id: "curve", label: "Any scoliosis >30 deg Cobb angle, herniated disc, or spine surgery?", opts: ["No", "Yes"] },
+        { id: "pain24", label: "Any back pain treated >6 weeks (incl. chiropractic/PT) or limiting daily activity in last 24 months?", opts: ["No", "Yes"] }
+      ],
+      evaluate: function (a) {
+        if (a.curve === 1 || a.pain24 === 1) {
+          return {
+            status: "waiver",
+            headline: "Disqualifying (6.16.b / 6.16.c) — Spine / Back Threshold Exceeded",
+            guidance: "Chiropractic or PT visits inside 24 months visible in GENESIS often trigger 6.16.b. Gather standing Cobb-angle X-rays and clinical notes."
+          };
+        }
+        return {
+          status: "pass",
+          headline: "Meets Spine Standard (6.16)",
+          guidance: "Mild scoliosis <=30 degrees with zero functional limitation and no recent back treatment meets accession criteria."
+        };
+      },
+      docs: [
+        "Standing PA spine X-ray radiology report stating exact Cobb angle in degrees",
+        "All physical therapy, chiropractic, or primary care visit notes from the past 3 years"
+      ]
+    },
+    {
+      id: "skin_eczema",
+      name: "Eczema (Atopic Dermatitis), Psoriasis or Accutane",
+      category: "Skin / Allergy",
+      citation: "6.21.d / 6.21.o / 6.21.a",
+      smpgFlag: false,
+      keywords: ["eczema", "dermatitis", "triamcinolone", "steroid cream", "psoriasis", "accutane", "isotretinoin"],
+      summary: "Eczema disqualifying if prescription treatment (beyond OTC) within 36 months or active lesions (6.21.d); Psoriasis disqualifying (6.21.o); Isotretinoin requires 4 weeks post-therapy (6.21.a).",
+      questions: [
+        { id: "cond", label: "Select skin history:", opts: ["Childhood eczema only — zero Rx creams in 36 mos & clear skin", "Prescription steroid/topical Rx filled within 36 mos, active eczema, or Psoriasis", "Isotretinoin (Accutane) completed <4 weeks ago"] }
+      ],
+      evaluate: function (a) {
+        if (a.cond === 2) {
+          return {
+            status: "wait",
+            headline: "4-Week Post-Isotretinoin Wait Window (6.21.a)",
+            guidance: "Wait until 4 full weeks after final isotretinoin dose and normal follow-up labs/skin exam."
+          };
+        }
+        if (a.cond === 1) {
+          return {
+            status: "waiver",
+            headline: "Disqualifying (6.21.d / 6.21.o) — Rx Topical Within 36 Mos or Psoriasis",
+            guidance: "GENESIS catches routine prescription steroid creams (e.g., triamcinolone 0.1%) filled within 36 months—confirm whether Rx was actually for contact dermatitis (poison ivy) vs atopic dermatitis!"
+          };
+        }
+        return {
+          status: "pass",
+          headline: "Meets Skin Standard (6.21.d)",
+          guidance: "Resolved eczema with zero non-OTC prescriptions in 36 months and clear skin exam meets standard."
+        };
+      },
+      docs: [
+        "3-year pharmacy record verifying whether any prescription topical steroids/immunomodulators were filled",
+        "Dermatology / PCP clinical note clarifying exact diagnosis (e.g., acute contact dermatitis vs chronic eczema) and current clear skin exam"
+      ]
+    },
+    {
+      id: "allergy_anaphylaxis",
+      name: "Food / Nut / Shellfish or Venom Anaphylaxis & EpiPen",
+      category: "Skin / Allergy",
+      citation: "6.23.f / 6.23.a",
+      smpgFlag: false,
+      keywords: ["epipen", "epinephrine", "peanut", "tree nut", "shellfish", "bee", "wasp", "allergy", "anaphylaxis"],
+      summary: "Systemic allergic reaction / anaphylaxis or active EpiPen requirement is disqualifying; stinging insect allergy clears after 3 years of maintenance venom immunotherapy (6.23.f).",
+      questions: [
+        { id: "epi", label: "Any systemic reaction (throat/breathing/hives) or EpiPen prescribed in recent years?", opts: ["No (mild seasonal/local only)", "Yes — food/nut/shellfish or un-immunized venom reaction / EpiPen Rx"] }
+      ],
+      evaluate: function (a) {
+        if (a.epi === 1) {
+          return {
+            status: "waiver",
+            headline: "Disqualifying (6.23) — Requires Oral Food Challenge / Allergist Testing for Waiver",
+            guidance: "Childhood EpiPen prescriptions left active on pharmacy profiles trigger immediate MedRead holds. A board-certified allergist IgE + supervised Oral Food Challenge (passing normal serving) is the gold-standard BUMED waiver key."
+          };
+        }
+        return {
+          status: "pass",
+          headline: "Meets Standard — Local / Seasonal Reaction Only",
+          guidance: "Large local swelling or seasonal rhinitis controlled with standard OTC antihistamines meets accession criteria."
+        };
+      },
+      docs: [
+        "Board-certified Allergist evaluation with current skin-prick and serum specific IgE panel",
+        "Supervised Oral Food Challenge (OFC) clinic note showing zero reaction (if outgrown food allergy)",
+        "3-year venom immunotherapy maintenance log (if stinging insect allergy under 6.23.f)"
+      ]
+    },
+    {
+      id: "vision_lasik",
+      name: "Vision, Astigmatism & Corneal Surgery (LASIK / PRK)",
+      category: "Eyes / ENT",
+      citation: "6.4.d / 6.3.g.(3)",
+      smpgFlag: true,
+      keywords: ["lasik", "prk", "glasses", "contacts", "astigmatism", "diopter", "keratoconus", "vision"],
+      summary: "Disqualifying if refractive error exceeds +/-8.00D spherical equivalent, astigmatism >3.00D (6.4.d), keratoconus (6.3.c.(6)), or undocumented stability after corneal surgery within 36 mos (6.3.g.(3) — Oct 2026 SMPG Update 4).",
+      questions: [
+        { id: "rx", label: "Does eyeglass Rx exceed +/-8.00 spherical equivalent, >3.00 astigmatism, or keratoconus?", opts: ["No", "Yes"] },
+        { id: "surg", label: "Any LASIK/PRK corneal surgery within the last 6 months or unstable refraction?", opts: ["No (none, or >6 mos stable)", "Yes (<6 mos post-op or fluctuating vision)"] }
+      ],
+      evaluate: function (a) {
+        if (a.surg === 1) {
+          return {
+            status: "wait",
+            headline: "Post-Refractive Stability Window (6.3.g.(3) — Oct 2026 SMPG Update 4)",
+            guidance: "Per DoWI 6130.03 6.3.g.(3) and USMEPCOM Oct 2026 SMPG Update 4, refractive procedures require documented post-op stability and zero visual side effects."
+          };
+        }
+        if (a.rx === 1) {
+          return {
+            status: "waiver",
+            headline: "Disqualifying (6.4.d / 6.3.c) — High Refractive Error or Corneal Pathology",
+            guidance: "High diopters (> +/-8.00D or >3.00D cylinder) require dilated fundus exam / corneal topography for BUMED waiver consideration."
+          };
+        }
+        return {
+          status: "pass",
+          headline: "Meets Vision Standard (6.4.d / 6.3.g.(3))",
+          guidance: "If applicant had LASIK/PRK within 36 months, pre-stage pre-op + two stable post-op refractions per Oct 2026 SMPG Update 4."
+        };
+      },
+      docs: [
+        "Pre-operative refraction and laser operative report (if LASIK/PRK/SMILE within 36 months)",
+        "Post-operative manifest refractions demonstrating stability and slit-lamp exam clearance",
+        "Corneal topography / Pentacam + dilated retinal exam if Rx is near +/-8.00D or >3.00D cylinder"
+      ]
+    },
+    {
+      id: "ears_hearing",
+      name: "Eardrum Perforation, Ear Tubes & Hearing Thresholds",
+      category: "Eyes / ENT",
+      citation: "6.5.g / 6.6.b",
+      smpgFlag: false,
+      keywords: ["ear", "tympanic", "perforation", "tubes", "hearing", "audiogram"],
+      summary: "Disqualifying if current tympanic membrane perforation, repair within 6 months (6.5.g), or pure-tone thresholds >25dB avg (500-2000Hz), >35dB at 3000Hz, or >45dB at 4000Hz (6.6.b).",
+      questions: [
+        { id: "tm", label: "Any open eardrum perforation, ear surgery within 6 months, or failed audiogram?", opts: ["No (intact drum >6 mos, normal hearing)", "Yes"] }
+      ],
+      evaluate: function (a) {
+        if (a.tm === 1) {
+          return {
+            status: "waiver",
+            headline: "Disqualifying (6.5.g / 6.6.b) — ENT / Audiology Documentation Required",
+            guidance: "Tympanoplasty within 6 months is a wait window; open perforations or elevated audiogram thresholds require ENT / audiology evaluation."
+          };
+        }
+        return {
+          status: "pass",
+          headline: "Meets Ear & Hearing Standard (6.5 / 6.6)",
+          guidance: "Childhood PE tubes that extruded cleanly with intact tympanic membranes meet standard. Remind applicant: NO earbuds/loud noise 24 hrs before MEPS!"
+        };
+      },
+      docs: [
+        "ENT otoscopic note confirming intact, mobile tympanic membranes (if prior perforation/surgery)",
+        "Diagnostic pure-tone audiogram with speech discrimination (if hearing loss suspected)"
+      ]
+    },
+    {
+      id: "cardio_bp",
+      name: "Elevated Blood Pressure, Fast Heart Rate or Syncope",
+      category: "Cardio / GI / Endo",
+      citation: "6.24.o.(1) / 6.11.r / 6.11.t",
+      smpgFlag: false,
+      keywords: ["blood pressure", "hypertension", "tachycardia", "pulse", "fainting", "syncope", "murmur"],
+      summary: "Disqualifying if BP >130/85 controlled on meds or persistent >140/90, resting HR >100 bpm x3 (6.11.r), or recurrent syncope within 24 months (6.11.t).",
+      questions: [
+        { id: "flag", label: "Any BP medication, repeated BP >=140/90, resting HR >100 bpm, or fainting in last 24 mos?", opts: ["No", "Yes"] }
+      ],
+      evaluate: function (a) {
+        if (a.flag === 1) {
+          return {
+            status: "waiver",
+            headline: "Cardiovascular Flag (6.11 / 6.24.o) — Prevent MEPS 'White Coat' DQ",
+            guidance: "Energy drinks/nicotine before MEPS routinely push applicants over 140/90 or 100 bpm. Have PCP complete a 3-day seated manual BP/pulse series + 12-lead ECG if persistent."
+          };
+        }
+        return {
+          status: "pass",
+          headline: "Meets Cardiovascular Standard — Enforce Zero Caffeine/Nicotine Pre-MEPS",
+          guidance: "Brief applicant: zero Monster/Celcius/pre-workout or Zyn/vape for 24-48 hours prior to MEPS physical."
+        };
+      },
+      docs: [
+        "3 consecutive days of manual seated blood pressure & pulse checks signed by clinic nurse/MD",
+        "12-lead ECG and echocardiogram report (if murmur, tachycardia, or syncope history)"
+      ]
+    },
+    {
+      id: "renal_gi_endo",
+      name: "Kidney Stones, GERD/IBS, Thyroid or Prediabetes",
+      category: "Cardio / GI / Endo",
+      citation: "6.15.t / 6.12 / 6.24.k / 6.24.b",
+      smpgFlag: true,
+      keywords: ["kidney stone", "gerd", "reflux", "ibs", "thyroid", "hypothyroid", "a1c", "prediabetes"],
+      summary: "Disqualifying if kidney stone >=3mm, multiple stones, or symptomatic in 12 mos (6.15.t; see Oct 2026 SMPG 6.15.k/q); IBS symptomatic in 24 mos (6.12.c); Hypothyroid unless normal TSH in 12 mos (6.24.k); unresolved prediabetes in 24 mos (6.24.b.(2)).",
+      questions: [
+        { id: "issue", label: "Select active renal / GI / endocrine flag:", opts: ["Resolved (>12m stone-free on CT, normal TSH in 12m, or normal A1c)", "Current stone >=3mm, stone in <12m, IBS symptoms <24m, or abnormal TSH/A1c"] }
+      ],
+      evaluate: function (a) {
+        if (a.issue === 1) {
+          return {
+            status: "waiver",
+            headline: "Disqualifying (6.15 / 6.12 / 6.24) — Current Lab or Imaging Clearance Needed",
+            guidance: "Obtain non-contrast renal CT/ultrasound (proving 0 retained stones), current TSH (<12 mos), or repeat fasting glucose / HbA1c before MEPS submission."
+          };
+        }
+        return {
+          status: "pass",
+          headline: "Meets Standard With Lab / Imaging Proof Attached",
+          guidance: "Attach the normal TSH lab (<12 mos), normal HbA1c, or stone-free CT report to the MedRead packet so MEPS clears immediately."
+        };
+      },
+      docs: [
+        "Non-contrast renal/bladder CT or ultrasound report confirming zero retained stones (for urolithiasis)",
+        "Lab report within past 12 months showing normal TSH (thyroid) or HbA1c <5.7% / fasting glucose (prediabetes)",
+        "GI clinic / endoscopy notes if GERD surgery or chronic GI diagnosis appears in GENESIS"
+      ]
+    }
+  ];
+
+  window.WAIVER_CONDITIONS = (window.WAIVER_CONDITIONS || []).concat(extra);
+})();
+
+</script>
+  <script>
+(function () {
+  "use strict";
+
+  const state = {
+    category: "All",
+    query: "",
+    selectedId: null,
+    answers: {},
+    packet: []
+  };
+
+  const els = {};
+
+  function init() {
+    els.modal = document.getElementById("welcomeModal");
+    els.btnOkModal = document.getElementById("btnDismissModal");
+    els.btnOpenAbout = document.getElementById("btnOpenAbout");
+    els.searchInput = document.getElementById("searchInput");
+    els.piiAlert = document.getElementById("piiAlert");
+    els.catStrip = document.getElementById("catStrip");
+    els.condGrid = document.getElementById("condGrid");
+    els.condCount = document.getElementById("condCount");
+    els.triageBox = document.getElementById("triageBox");
+    els.packetList = document.getElementById("packetList");
+    els.masterDocsWrap = document.getElementById("masterDocsWrap");
+    els.masterDocList = document.getElementById("masterDocList");
+    els.packetCountBadge = document.getElementById("packetCountBadge");
+    els.btnCopyChecklist = document.getElementById("btnCopyChecklist");
+    els.btnPrintPacket = document.getElementById("btnPrintPacket");
+    els.btnResetPacket = document.getElementById("btnResetPacket");
+    els.refTagInput = document.getElementById("refTagInput");
+    els.toast = document.getElementById("toast");
+
+    // Welcome Banner — opens every launch; dismisses cleanly on OK
+    els.btnOkModal.addEventListener("click", function () {
+      els.modal.classList.add("hidden");
+      els.searchInput.focus();
+    });
+    els.btnOpenAbout.addEventListener("click", function () {
+      els.modal.classList.remove("hidden");
+    });
+
+    // Zero-PII Guardrail on Search & Reference Tag
+    els.searchInput.addEventListener("input", function (e) {
+      const raw = e.target.value;
+      if (containsPotentialPII(raw)) {
+        e.target.value = raw.replace(/\d{3}[-.\s]?\d{2}[-.\s]?\d{4}|\b\d{9,10}\b/g, "");
+        els.piiAlert.style.display = "block";
+      } else {
+        els.piiAlert.style.display = "none";
+      }
+      state.query = e.target.value.trim().toLowerCase();
+      renderConditions();
+    });
+
+    els.refTagInput.addEventListener("input", function (e) {
+      if (containsPotentialPII(e.target.value)) {
+        e.target.value = "";
+        showToast("Zero-PII Guard: Use anonymous station code only (e.g. RSS-04), never SSN/EDIPI.");
+      }
+    });
+
+    els.btnCopyChecklist.addEventListener("click", copyApplicantChecklist);
+    els.btnPrintPacket.addEventListener("click", function () { window.print(); });
+    els.btnResetPacket.addEventListener("click", function () {
+      state.packet = [];
+      renderPacket();
+      showToast("Waiver packet cleared.");
+    });
+
+    renderCategories();
+    const all = getConditions();
+    if (all.length > 0) {
+      selectCondition(all[0].id);
+    }
+    renderConditions();
+    renderPacket();
+  }
+
+  function containsPotentialPII(str) {
+    if (!str) return false;
+    return /\b\d{3}[-.\s]?\d{2}[-.\s]?\d{4}\b|\b\d{9,10}\b/.test(str);
+  }
+
+  function getConditions() {
+    return window.WAIVER_CONDITIONS || [];
+  }
+
+  function renderCategories() {
+    const cats = window.WAIVER_CATEGORIES || ["All"];
+    els.catStrip.innerHTML = "";
+    cats.forEach(function (cat) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cat-chip" + (state.category === cat ? " active" : "");
+      btn.textContent = cat;
+      btn.addEventListener("click", function () {
+        state.category = cat;
+        renderCategories();
+        renderConditions();
+      });
+      els.catStrip.appendChild(btn);
+    });
+  }
+
+  function getFilteredConditions() {
+    return getConditions().filter(function (c) {
+      const catMatch = state.category === "All" || c.category === state.category;
+      if (!catMatch) return false;
+      if (!state.query) return true;
+      const hay = [
+        c.name,
+        c.category,
+        c.citation,
+        c.summary,
+        (c.keywords || []).join(" ")
+      ].join(" ").toLowerCase();
+      return hay.indexOf(state.query) !== -1;
+    });
+  }
+
+  function renderConditions() {
+    const list = getFilteredConditions();
+    els.condCount.textContent = list.length + " standard" + (list.length === 1 ? "" : "s") + " shown";
+    els.condGrid.innerHTML = "";
+
+    if (list.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "packet-empty";
+      empty.style.gridColumn = "1 / -1";
+      empty.textContent = "No matching DoWI 6130.03 condition found. Try searching by medication (e.g. Adderall, Albuterol), body part (knee, shoulder, vision), or code (6.28).";
+      els.condGrid.appendChild(empty);
+      return;
+    }
+
+    list.forEach(function (c) {
+      const card = document.createElement("div");
+      card.className = "cond-card" + (state.selectedId === c.id ? " selected" : "");
+      card.innerHTML =
+        '<div>' +
+          '<div class="cond-top">' +
+            '<div class="cond-name">' + escapeHtml(c.name) + '</div>' +
+            '<span class="cond-cite">' + escapeHtml(c.citation) + '</span>' +
+          '</div>' +
+          (c.smpgFlag ? '<span class="smpg-tag">Oct 2026 SMPG Update 4</span>' : '') +
+        '</div>' +
+        '<div class="cond-summary">' + escapeHtml(c.summary) + '</div>';
+      card.addEventListener("click", function () {
+        selectCondition(c.id);
+      });
+      els.condGrid.appendChild(card);
+    });
+  }
+
+  function selectCondition(id) {
+    state.selectedId = id;
+    const cond = getConditions().find(function (x) { return x.id === id; });
+    if (!cond) return;
+    if (!state.answers[id]) {
+      const initAns = {};
+      (cond.questions || []).forEach(function (q) { initAns[q.id] = 0; });
+      state.answers[id] = initAns;
+    }
+    renderConditions();
+    renderTriage(cond);
+  }
+
+  function renderTriage(cond) {
+    const ans = state.answers[cond.id] || {};
+    const result = cond.evaluate(ans);
+    const statusClass =
+      result.status === "pass" ? "verdict-pass" :
+      result.status === "wait" ? "verdict-wait" : "verdict-waiver";
+
+    const inPacket = state.packet.some(function (p) { return p.id === cond.id; });
+
+    let qHtml = "";
+    (cond.questions || []).forEach(function (q) {
+      let optsHtml = "";
+      q.opts.forEach(function (optText, idx) {
+        const active = ans[q.id] === idx ? " active" : "";
+        optsHtml += '<button type="button" class="opt-btn' + active + '" data-qid="' + escapeHtml(q.id) + '" data-idx="' + idx + '">' + escapeHtml(optText) + '</button>';
+      });
+      qHtml +=
+        '<div class="q-row">' +
+          '<span class="q-label">' + escapeHtml(q.label) + '</span>' +
+          '<div class="q-opts">' + optsHtml + '</div>' +
+        '</div>';
+    });
+
+    let docsHtml = "";
+    (cond.docs || []).forEach(function (d) {
+      docsHtml += '<li><span>&#10003;</span><span>' + escapeHtml(d) + '</span></li>';
+    });
+
+    els.triageBox.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px;">' +
+        '<div>' +
+          '<div style="font-size:12px;font-weight:700;color:#1E3A8A;text-transform:uppercase;letter-spacing:0.05em;">Active Triage &bull; DoWI 6130.03-V1 Para ' + escapeHtml(cond.citation) + '</div>' +
+          '<h3 style="font-size:18px;font-weight:800;color:#0F172A;margin-top:2px;">' + escapeHtml(cond.name) + '</h3>' +
+        '</div>' +
+        '<button type="button" id="btnAddToPacket" class="btn ' + (inPacket ? 'btn-scarlet' : 'btn-primary') + '">' +
+          (inPacket ? 'Update in Waiver Packet' : '+ Add to Applicant Packet') +
+        '</button>' +
+      '</div>' +
+      qHtml +
+      '<div class="verdict-banner ' + statusClass + '">' +
+        '<div class="verdict-title">' + escapeHtml(result.headline) + '</div>' +
+        '<div class="verdict-detail">' + escapeHtml(result.guidance) + '</div>' +
+      '</div>' +
+      '<div style="margin-top:12px;">' +
+        '<div style="font-size:12.5px;font-weight:700;color:#334155;text-transform:uppercase;letter-spacing:0.04em;">Day-1 MedRead / BUMED Required Records</div>' +
+        '<ul class="doc-list">' + docsHtml + '</ul>' +
+      '</div>';
+
+    els.triageBox.querySelectorAll(".opt-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const qid = btn.getAttribute("data-qid");
+        const idx = parseInt(btn.getAttribute("data-idx"), 10);
+        state.answers[cond.id][qid] = idx;
+        renderTriage(cond);
+      });
+    });
+
+    document.getElementById("btnAddToPacket").addEventListener("click", function () {
+      upsertPacketItem(cond, result);
+    });
+  }
+
+  function upsertPacketItem(cond, result) {
+    const entry = {
+      id: cond.id,
+      name: cond.name,
+      citation: cond.citation,
+      status: result.status,
+      headline: result.headline,
+      guidance: result.guidance,
+      docs: (cond.docs || []).slice()
+    };
+    const idx = state.packet.findIndex(function (p) { return p.id === cond.id; });
+    if (idx >= 0) {
+      state.packet[idx] = entry;
+      showToast("Updated " + cond.name + " in packet.");
+    } else {
+      state.packet.push(entry);
+      showToast("Added " + cond.name + " to packet.");
+    }
+    renderTriage(cond);
+    renderPacket();
+  }
+
+  function renderPacket() {
+    els.packetCountBadge.textContent = state.packet.length + " item" + (state.packet.length === 1 ? "" : "s");
+    els.packetList.innerHTML = "";
+
+    if (state.packet.length === 0) {
+      els.packetList.innerHTML =
+        '<div class="packet-empty">' +
+          '<strong>No conditions added yet.</strong><br>' +
+          'Triage a medical history item on the left and click <em>+ Add to Applicant Packet</em> to build a consolidated Day-1 parent/applicant document checklist.' +
+        '</div>';
+      els.masterDocsWrap.style.display = "none";
+      return;
+    }
+
+    const masterSet = [];
+    state.packet.forEach(function (item) {
+      const badgeColor =
+        item.status === "pass" ? "background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0;" :
+        item.status === "wait" ? "background:#FFFBEB;color:#92400E;border:1px solid #FDE68A;" :
+        "background:#FEF2F2;color:#991B1B;border:1px solid #FECACA;";
+
+      const div = document.createElement("div");
+      div.className = "packet-item";
+      div.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
+          '<div>' +
+            '<span style="font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;' + badgeColor + '">Para ' + escapeHtml(item.citation) + '</span> ' +
+            '<strong style="font-size:14px;color:#0F172A;">' + escapeHtml(item.name) + '</strong>' +
+          '</div>' +
+          '<button type="button" class="btn btn-sm no-print" data-remove="' + escapeHtml(item.id) + '" style="padding:2px 8px;font-size:11.5px;">Remove</button>' +
+        '</div>' +
+        '<div style="font-size:12.5px;font-weight:700;margin-top:6px;color:#1E293B;">' + escapeHtml(item.headline) + '</div>' +
+        '<div style="font-size:12px;color:#475569;margin-top:2px;">' + escapeHtml(item.guidance) + '</div>';
+      els.packetList.appendChild(div);
+
+      item.docs.forEach(function (d) {
+        if (masterSet.indexOf(d) === -1) masterSet.push(d);
+      });
+    });
+
+    els.packetList.querySelectorAll("[data-remove]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const rmId = btn.getAttribute("data-remove");
+        state.packet = state.packet.filter(function (p) { return p.id !== rmId; });
+        renderPacket();
+        const curr = getConditions().find(function (c) { return c.id === state.selectedId; });
+        if (curr) renderTriage(curr);
+      });
+    });
+
+    els.masterDocsWrap.style.display = "block";
+    els.masterDocList.innerHTML = "";
+    masterSet.forEach(function (doc) {
+      const li = document.createElement("li");
+      li.innerHTML = '<span>&#9744;</span><span>' + escapeHtml(doc) + '</span>';
+      els.masterDocList.appendChild(li);
+    });
+  }
+
+  function copyApplicantChecklist() {
+    if (state.packet.length === 0) {
+      showToast("Add at least one triaged condition before copying.");
+      return;
+    }
+    const tag = (els.refTagInput.value || "").trim();
+    const docs = [];
+    state.packet.forEach(function (item) {
+      item.docs.forEach(function (d) {
+        if (docs.indexOf(d) === -1) docs.push(d);
+      });
+    });
+
+    const lines = [
+      "USMC MEPS MEDICAL PRE-FLIGHT RECORD CHECKLIST" + (tag ? " [Ref: " + tag + "]" : ""),
+      "Authority: DoWI 6130.03-V1 (Chg 7, Oct 2026) | Zero-PII Handout",
+      "------------------------------------------------------------",
+      "To prevent MHS GENESIS processing delays at MEPS, please gather clean copies of the following medical/pharmacy records:"
+    ];
+    docs.forEach(function (d, i) {
+      lines.push((i + 1) + ". [ ] " + d);
+    });
+    lines.push("------------------------------------------------------------");
+    lines.push("Note: Do NOT text SSNs or photos of medical records over unencrypted SMS. Bring physical copies or deliver directly to your Marine Recruiter.");
+
+    const text = lines.join("\n");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        showToast("Checklist copied — ready to paste into text or email.");
+      });
+    } else {
+      showToast("Clipboard unavailable in this view; use Print / Save PDF.");
+    }
+  }
+
+  function showToast(msg) {
+    els.toast.textContent = msg;
+    els.toast.style.display = "block";
+    clearTimeout(els.toast._t);
+    els.toast._t = setTimeout(function () {
+      els.toast.style.display = "none";
+    }, 2800);
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+})();
+
+</script>
+</body>
+</html>

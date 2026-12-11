@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <title>USMC MEPS Pre-Flight &amp; Waiver Packet Engine</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Startup "What This Is" Banner Modal (Opens on Launch, Dismisses on OK) -->
+  <div id="welcomeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-eyebrow">1MCD Street-Recruiter Field Tool &bull; Offline-Ready</div>
+        <h2 id="welcomeTitle" class="modal-title">MEPS Pre-Flight &amp; Waiver Packet Engine</h2>
+      </div>
+      <div class="modal-body">
+        <p>
+          <strong>What this is:</strong> A 60-second, Day-1 medical pre-screen and document checklist builder grounded in
+          <strong>DoWI 6130.03, Volume 1 (Change 7, Eff. 19 Oct 2026)</strong> and
+          <strong>USMEPCOM OPS MSG Update 4 (Oct 2026 SMPG)</strong>. Use it at the kitchen table or in the RSS before submitting a prescreen so MHS GENESIS pharmacy/EHR hits never blindside your applicant.
+        </p>
+        <div class="modal-feature-grid">
+          <div class="modal-feat">
+            <strong>1. Triage in Seconds</strong>
+            <span>Search by medication, surgery, or diagnosis to see exact disqualifying lookback windows (24/36/60 mos).</span>
+          </div>
+          <div class="modal-feat">
+            <strong>2. Day-1 Record Checklist</strong>
+            <span>Builds a deduplicated list of clinical, pharmacy, and school records BUMED/MEPS actually requires.</span>
+          </div>
+          <div class="modal-feat">
+            <strong>3. 100% Zero-PII / Offline</strong>
+            <span>Runs locally in the browser with zero servers, zero logins, and automatic SSN/EDIPI blocking (UMR 25-53 safe).</span>
+          </div>
+          <div class="modal-feat">
+            <strong>4. Gov or Personal Phone</strong>
+            <span>Because it stores zero PII/PHI and cites public DoW standards, it works safely on MCEN, Gov iPhone, or personal mobile.</span>
+          </div>
+        </div>
+        <p style="font-size:12px;color:#64748B;margin-top:6px;">
+          <em>Planning aid only: MEPS Chief Medical Officers and BUMED hold sole medical qualification and waiver authority. Never enter applicant names, SSNs, or DOBs.</em>
+        </p>
+      </div>
+      <div class="modal-footer">
+        <span style="font-size:12px;font-weight:600;color:#1E3A8A;">Authority: DoWI 6130.03-V1 Chg 7 &amp; Oct 2026 SMPG</span>
+        <button id="btnDismissModal" type="button" class="btn btn-primary" style="min-width:110px;font-size:14px;padding:9px 22px;">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">1MCD</div>
+        <div>
+          <div class="brand-title">Waiver Packet Engine</div>
+          <div class="brand-sub">DoWI 6130.03-V1 (Chg 7, Oct 2026) &bull; USMEPCOM Oct 2026 SMPG Update 4</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="zero-pii-pill" title="100% Client-Side, Zero PII/PHI Stored">&#9679; Zero-PII Offline Mode</span>
+        <button id="btnOpenAbout" type="button" class="btn btn-sm">What This Is</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Two-Column Responsive Workspace -->
+  <main class="container">
+    <!-- Left Column: Condition Search, Category Filter & Active Triage -->
+    <section class="panel left-col">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+        <h2 style="font-size:16.5px;font-weight:800;color:#0F172A;">1. Lookup Medical History / Medication</h2>
+        <span id="condCount" style="font-size:12px;font-weight:600;color:#64748B;">Loading standards...</span>
+      </div>
+
+      <div class="search-wrap">
+        <input
+          id="searchInput"
+          type="search"
+          class="search-input"
+          placeholder="Search Rx or condition (e.g., Adderall, inhaler, ACL, IEP, concussion, eczema, astigmatism)..."
+          autocomplete="off"
+        />
+        <div id="piiAlert" class="pii-alert">
+          Zero-PII Protection Active: SSN / EDIPI numeric strings were stripped automatically. Enter medical conditions or medications only.
+        </div>
+      </div>
+
+      <div id="catStrip" class="cat-strip" aria-label="Condition Categories"></div>
+
+      <div id="condGrid" class="condition-grid"></div>
+
+      <!-- Dynamic Triage Decision Card -->
+      <div id="triageBox" class="triage-box"></div>
+    </section>
+
+    <!-- Right Column: Assembled Applicant Waiver & Pre-Flight Packet -->
+    <aside class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+        <div>
+          <h2 style="font-size:16.5px;font-weight:800;color:#0F172A;">
+            2. Day-1 Applicant Record Packet
+            <span id="packetCountBadge" style="background:#EFF6FF;color:#1E3A8A;border:1px solid #BFDBFE;font-size:12px;padding:2px 8px;border-radius:999px;margin-left:6px;">0</span>
+          </h2>
+          <p style="font-size:12px;color:#64748B;">Deduplicated MedRead / BUMED document checklist to hand or text the applicant.</p>
+        </div>
+      </div>
+
+      <div class="no-print" style="margin-bottom:14px;">
+        <label for="refTagInput" style="display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:4px;">
+          Optional Anonymous Station Tag (No Names or SSNs)
+        </label>
+        <input
+          id="refTagInput"
+          type="text"
+          maxlength="24"
+          placeholder="e.g., RSS-CONCORD-04"
+          style="width:100%;padding:8px 12px;border:1px solid #CBD5E1;border-radius:8px;font-size:13px;"
+        />
+      </div>
+
+      <div id="packetList"></div>
+
+      <div id="masterDocsWrap" style="display:none;margin-top:16px;padding-top:14px;border-top:1px solid #E2E8F0;">
+        <h3 style="font-size:13.5px;font-weight:800;color:#0F172A;text-transform:uppercase;letter-spacing:0.04em;">
+          Master Document Checklist (Hand to Applicant / Parent)
+        </h3>
+        <ul id="masterDocList" class="doc-list"></ul>
+      </div>
+
+      <div class="no-print" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;">
+        <button id="btnCopyChecklist" type="button" class="btn btn-primary" style="flex:1;">Copy Text / SMS Checklist</button>
+        <button id="btnPrintPacket" type="button" class="btn" style="flex:1;">Print / Save PDF</button>
+        <button id="btnResetPacket" type="button" class="btn btn-sm" style="color:#991B1B;border-color:#FECACA;">Clear</button>
+      </div>
+
+      <div style="margin-top:18px;padding:12px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;font-size:11.5px;color:#475569;">
+        <strong>Sources Grounded:</strong> DoWI 6130.03-V1 (Chg 7, 19 Oct 2026); USMEPCOM OPS MSG Update 4 — Oct 2026 SMPG (<code>USMEPCOM-261013-FRM6</code>); UMR 40-1 &amp; UMR 25-53.
+      </div>
+    </aside>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="rules-data.js"></script>
+  <script src="rules-data-extra.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
