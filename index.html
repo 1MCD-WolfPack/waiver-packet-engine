@@ -2,24 +2,31 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="theme-color" content="#FFFFFF" />
   <title>USMC MEPS Pre-Flight &amp; Waiver Packet Engine</title>
+  <link rel="icon" type="image/png" href="1MCD_logo.png" />
+  <link rel="apple-touch-icon" href="1MCD_logo.png" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
 
-  <!-- Startup "What This Is" Banner Modal (Opens on Launch, Dismisses on OK) -->
-  <div id="welcomeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+  <!-- Startup Onboarding Modal (Locked Background, Independent Body Scroll, Persistent Footer) -->
+  <div id="welcomeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle" aria-describedby="welcomeDesc">
     <div class="modal-card">
       <div class="modal-header">
-        <div class="modal-eyebrow">1MCD Street-Recruiter Field Tool &bull; Offline-Ready</div>
-        <h2 id="welcomeTitle" class="modal-title">MEPS Pre-Flight &amp; Waiver Packet Engine</h2>
+        <div class="modal-brand-row">
+          <img src="1MCD_logo.png" alt="1st Marine Corps District Logo" class="modal-logo" />
+          <div>
+            <div class="modal-eyebrow">1MCD Street-Recruiter Field Tool &bull; Offline-Ready</div>
+            <h2 id="welcomeTitle" class="modal-title">MEPS Pre-Flight &amp; Waiver Packet Engine</h2>
+          </div>
+        </div>
       </div>
-      <div class="modal-body">
-        <p>
+      <div class="modal-body" id="welcomeBody" tabindex="0">
+        <p id="welcomeDesc" class="modal-intro">
           <strong>What this is:</strong> A 60-second, Day-1 medical pre-screen and document checklist builder grounded in
           <strong>DoWI 6130.03, Volume 1 (Change 7, Eff. 19 Oct 2026)</strong> and
           <strong>USMEPCOM OPS MSG Update 4 (Oct 2026 SMPG)</strong>. Use it at the kitchen table or in the RSS before submitting a prescreen so MHS GENESIS pharmacy/EHR hits never blindside your applicant.
@@ -42,109 +49,152 @@
             <span>Because it stores zero PII/PHI and cites public DoW standards, it works safely on MCEN, Gov iPhone, or personal mobile.</span>
           </div>
         </div>
-        <p style="font-size:12px;color:#64748B;margin-top:6px;">
+        <p class="modal-disclaimer">
           <em>Planning aid only: MEPS Chief Medical Officers and BUMED hold sole medical qualification and waiver authority. Never enter applicant names, SSNs, or DOBs.</em>
         </p>
       </div>
       <div class="modal-footer">
-        <span style="font-size:12px;font-weight:600;color:#1E3A8A;">Authority: DoWI 6130.03-V1 Chg 7 &amp; Oct 2026 SMPG</span>
-        <button id="btnDismissModal" type="button" class="btn btn-primary" style="min-width:110px;font-size:14px;padding:9px 22px;">OK</button>
+        <span class="modal-authority">Authority: DoWI 6130.03-V1 Chg 7 &amp; Oct 2026 SMPG</span>
+        <button id="btnDismissModal" type="button" class="btn btn-primary modal-cta">Get Started</button>
       </div>
     </div>
   </div>
 
-  <!-- Top Navigation Bar -->
+  <!-- Clear Packet Confirmation Modal -->
+  <div id="confirmClearModal" class="modal-backdrop confirm-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmClearTitle">
+    <div class="confirm-card">
+      <h3 id="confirmClearTitle" class="confirm-title">Clear Applicant Packet?</h3>
+      <p class="confirm-text">This removes all selected conditions and resets the consolidated Day-1 record checklist.</p>
+      <div class="confirm-actions">
+        <button id="btnCancelClear" type="button" class="btn">Keep Packet</button>
+        <button id="btnConfirmClear" type="button" class="btn btn-danger">Clear All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Responsive Application Header -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <div class="brand-mark">1MCD</div>
-        <div>
-          <div class="brand-title">Waiver Packet Engine</div>
+        <img src="1MCD_logo.png" alt="1st Marine Corps District Logo" class="brand-logo" />
+        <div class="brand-copy">
+          <h1 id="appMainHeading" class="brand-title" tabindex="-1">Waiver Packet Engine</h1>
           <div class="brand-sub">DoWI 6130.03-V1 (Chg 7, Oct 2026) &bull; USMEPCOM Oct 2026 SMPG Update 4</div>
         </div>
       </div>
       <div class="topbar-actions">
-        <span class="zero-pii-pill" title="100% Client-Side, Zero PII/PHI Stored">&#9679; Zero-PII Offline Mode</span>
-        <button id="btnOpenAbout" type="button" class="btn btn-sm">What This Is</button>
+        <span class="zero-pii-pill" title="100% Client-Side, Zero PII/PHI Stored"><span class="status-dot" aria-hidden="true"></span>Zero-PII Offline Mode</span>
+        <button id="btnOpenAbout" type="button" class="btn btn-info-trigger">What This Is</button>
       </div>
     </div>
   </header>
 
-  <!-- Main Two-Column Responsive Workspace -->
-  <main class="container">
-    <!-- Left Column: Condition Search, Category Filter & Active Triage -->
-    <section class="panel left-col">
-      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
-        <h2 style="font-size:16.5px;font-weight:800;color:#0F172A;">1. Lookup Medical History / Medication</h2>
-        <span id="condCount" style="font-size:12px;font-weight:600;color:#64748B;">Loading standards...</span>
+  <!-- Main Responsive Workspace -->
+  <main class="container" id="mainWorkspace">
+    <!-- Section 1: Condition Search, Category Filter & Active Triage -->
+    <section class="panel left-col" id="lookupSection" aria-labelledby="lookupHeading">
+      <div class="section-head">
+        <h2 id="lookupHeading" class="section-title">1. Lookup Medical History / Medication</h2>
+        <span id="condCount" class="section-meta" aria-live="polite">Loading standards...</span>
       </div>
 
-      <div class="search-wrap">
-        <input
-          id="searchInput"
-          type="search"
-          class="search-input"
-          placeholder="Search Rx or condition (e.g., Adderall, inhaler, ACL, IEP, concussion, eczema, astigmatism)..."
-          autocomplete="off"
-        />
-        <div id="piiAlert" class="pii-alert">
+      <form id="searchForm" class="search-wrap" role="search" novalidate>
+        <label for="searchInput" class="sr-only">Search medication or medical condition</label>
+        <div class="search-field-box">
+          <span class="search-icon" aria-hidden="true">&#128269;</span>
+          <input
+            id="searchInput"
+            type="search"
+            class="search-input"
+            placeholder="Search medication or condition"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+            enterkeyhint="search"
+          />
+          <button
+            id="btnClearSearch"
+            type="button"
+            class="search-clear-btn hidden"
+            aria-label="Clear search"
+            title="Clear search"
+          >&times;</button>
+        </div>
+        <div id="piiAlert" class="pii-alert" role="alert">
           Zero-PII Protection Active: SSN / EDIPI numeric strings were stripped automatically. Enter medical conditions or medications only.
         </div>
+      </form>
+
+      <div class="cat-strip-shell">
+        <div id="catStrip" class="cat-strip" role="toolbar" aria-label="Filter by condition category"></div>
       </div>
 
-      <div id="catStrip" class="cat-strip" aria-label="Condition Categories"></div>
-
-      <div id="condGrid" class="condition-grid"></div>
+      <div id="condGrid" class="condition-grid" role="list" aria-label="Medical standards"></div>
 
       <!-- Dynamic Triage Decision Card -->
-      <div id="triageBox" class="triage-box"></div>
+      <div id="triageBox" class="triage-box" tabindex="-1"></div>
     </section>
 
-    <!-- Right Column: Assembled Applicant Waiver & Pre-Flight Packet -->
-    <aside class="panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+    <!-- Section 2: Assembled Applicant Waiver & Pre-Flight Packet -->
+    <aside class="panel right-col" id="packetSection" aria-labelledby="packetHeading">
+      <div class="section-head packet-head">
         <div>
-          <h2 style="font-size:16.5px;font-weight:800;color:#0F172A;">
+          <h2 id="packetHeading" class="section-title">
             2. Day-1 Applicant Record Packet
-            <span id="packetCountBadge" style="background:#EFF6FF;color:#1E3A8A;border:1px solid #BFDBFE;font-size:12px;padding:2px 8px;border-radius:999px;margin-left:6px;">0</span>
+            <span id="packetCountBadge" class="packet-badge">0 items</span>
           </h2>
-          <p style="font-size:12px;color:#64748B;">Deduplicated MedRead / BUMED document checklist to hand or text the applicant.</p>
+          <p class="section-sub">Deduplicated MedRead / BUMED document checklist to hand or text the applicant.</p>
         </div>
       </div>
 
-      <div class="no-print" style="margin-bottom:14px;">
-        <label for="refTagInput" style="display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:4px;">
+      <div class="ref-tag-group no-print">
+        <label for="refTagInput" class="field-label">
           Optional Anonymous Station Tag (No Names or SSNs)
         </label>
         <input
           id="refTagInput"
           type="text"
+          class="text-input"
           maxlength="24"
+          autocomplete="off"
           placeholder="e.g., RSS-CONCORD-04"
-          style="width:100%;padding:8px 12px;border:1px solid #CBD5E1;border-radius:8px;font-size:13px;"
         />
       </div>
 
       <div id="packetList"></div>
 
-      <div id="masterDocsWrap" style="display:none;margin-top:16px;padding-top:14px;border-top:1px solid #E2E8F0;">
-        <h3 style="font-size:13.5px;font-weight:800;color:#0F172A;text-transform:uppercase;letter-spacing:0.04em;">
+      <div id="masterDocsWrap" class="master-docs-wrap hidden">
+        <h3 class="sub-heading">
           Master Document Checklist (Hand to Applicant / Parent)
         </h3>
-        <ul id="masterDocList" class="doc-list"></ul>
+        <ul id="masterDocList" class="doc-list master-checklist"></ul>
       </div>
 
-      <div class="no-print" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;">
-        <button id="btnCopyChecklist" type="button" class="btn btn-primary" style="flex:1;">Copy Text / SMS Checklist</button>
-        <button id="btnPrintPacket" type="button" class="btn" style="flex:1;">Print / Save PDF</button>
-        <button id="btnResetPacket" type="button" class="btn btn-sm" style="color:#991B1B;border-color:#FECACA;">Clear</button>
+      <div class="packet-actions no-print">
+        <button id="btnCopyChecklist" type="button" class="btn btn-primary packet-btn-main">Copy Text / SMS Checklist</button>
+        <div class="packet-actions-secondary">
+          <button id="btnPrintPacket" type="button" class="btn packet-btn-sub">Print / Save PDF</button>
+          <button id="btnResetPacket" type="button" class="btn btn-danger-outline packet-btn-clear">Clear</button>
+        </div>
       </div>
 
-      <div style="margin-top:18px;padding:12px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;font-size:11.5px;color:#475569;">
-        <strong>Sources Grounded:</strong> DoWI 6130.03-V1 (Chg 7, 19 Oct 2026); USMEPCOM OPS MSG Update 4 — Oct 2026 SMPG (<code>USMEPCOM-261013-FRM6</code>); UMR 40-1 &amp; UMR 25-53.
+      <div class="sources-footnote">
+        <strong>Sources Grounded:</strong> DoWI 6130.03-V1 (Chg 7, 19 Oct 2026); USMEPCOM OPS MSG Update 4 &mdash; Oct 2026 SMPG (<code class="inline-code">USMEPCOM-261013-FRM6</code>); UMR 40-1 &amp; UMR 25-53.
       </div>
     </aside>
   </main>
+
+  <!-- Mobile Sticky Bottom Workflow Bar (<1024px) -->
+  <nav id="mobileStickyBar" class="mobile-sticky-bar no-print" aria-label="Quick packet actions">
+    <button id="btnMobileViewPacket" type="button" class="btn mobile-bar-secondary">
+      <span>Packet</span>
+      <span id="mobilePacketCount" class="mobile-bar-badge">0</span>
+    </button>
+    <button id="btnMobilePrimaryAction" type="button" class="btn btn-primary mobile-bar-primary">
+      + Add Selected Condition
+    </button>
+  </nav>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 

@@ -12,8 +12,8 @@
 1. Open the `Waiver Packet Engine` folder on your Desktop.
 2. Double-click **`index.html`** to launch the app in Microsoft Edge or Chrome (no internet connection, login, or server required).
 3. Read the brief **"What This Is"** startup banner and click **OK**.
-4. Search any medication, surgery, or diagnosis (e.g., *Adderall*, *Asthma*, *IEP*, *ACL*, *Eczema*, *Concussion*), answer the 2–3 lookback questions, and click **Add Condition to Packet**.
-5. Use **Copy Text / Email Checklist** to paste a clean, Zero-PII record-gathering list to an applicant/parent, or click **Print / Save PDF**.
+4. Search any medication, surgery, or diagnosis (e.g., *Adderall*, *Asthma*, *IEP*, *ACL*, *Eczema*, *Concussion*), answer the 2–3 lookback questions, and click **+ Add to Applicant Packet** (or use the sticky bottom bar on mobile).
+5. Use **Copy SMS / Email Checklist** to paste a clean, Zero-PII record-gathering list to an applicant/parent, or click **Print / Save PDF**.
 
 ---
 
@@ -36,6 +36,7 @@
 | File | Purpose |
 |---|---|
 | `index.html` | Main daylight-light application entry page + startup "What This Is" modal banner |
+| `1MCD_logo.png` | Official 1st Marine Corps District crest (header logo + mobile Home Screen icon) |
 | `styles.css` | Clean, high-contrast daylight visual theme + responsive mobile & print styling |
 | `rules-data.js` | Core DoWI 6130.03-V1 (Chg 7) & Oct 2026 SMPG rules (Psych/ADHD, Asthma/Airway) |
 | `rules-data-extra.js` | Extended DoWI 6130.03-V1 (Chg 7) & Oct 2026 SMPG rules (Ortho, Eyes/ENT, Skin/Allergy, Cardio/GI/Endo) |
